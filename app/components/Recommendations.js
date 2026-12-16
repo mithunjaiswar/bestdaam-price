@@ -39,6 +39,9 @@ export default function Recommendations({ compact = false, productId }) {
               <p className={styles.brand}>{pick.brand}</p>
               <h2>{detailed ? pick.fullName || pick.name : <Link href={`/recommendations/${pick.id}`}>{pick.name}</Link>}</h2>
               <p>{pick.description}</p>
+              {!detailed && <ul className={styles.compactDetails} aria-label="Key product details">
+                {(pick.cardDetails || pick.features.slice(0, 3)).map((detail) => <li key={detail}>{detail}</li>)}
+              </ul>}
               {detailed && <ul className={styles.features}>{pick.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>}
               {!detailed && <p className={styles.priceHint}>Check latest price <span>on Amazon India</span></p>}
               <div className={styles.actions}>
