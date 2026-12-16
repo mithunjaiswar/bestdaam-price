@@ -14,7 +14,9 @@ concurrency:
 
 jobs:
   refresh:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where the scraper's Playwright
+    # version cannot install Chromium (every run failed from 20 Oct 2026).
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
       HEADLESS: "true"

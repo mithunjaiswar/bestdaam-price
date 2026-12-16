@@ -59,14 +59,14 @@ export default function RootLayout({ children }) {
         sameAs: [
           "https://www.instagram.com/pricevichar/",
           "https://www.youtube.com/@pricevichar",
-          "https://web.telegram.org/k/#@pricevichar",
+          "https://t.me/pricevichar",
         ],
       },
     ],
   };
 
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body>
         <header className="site-header">
           <div className="container header-inner">
@@ -111,8 +111,8 @@ export default function RootLayout({ children }) {
               <a href="https://www.youtube.com/@pricevichar" target="_blank" rel="noopener">
                 YouTube
               </a>
-              <a href="https://web.telegram.org/k/#@pricevichar" target="_blank" rel="noopener">
-                Telegram Deals
+              <a href="https://t.me/pricevichar" target="_blank" rel="noopener">
+                Telegram
               </a>
             </nav>
             <p>

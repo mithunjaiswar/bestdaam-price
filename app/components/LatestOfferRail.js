@@ -51,12 +51,9 @@ export default function LatestOfferRail({ offers = [] }) {
       </div>
 
       <div className="offer-trust-row" aria-label="Offer information">
-        <span>↻ Refreshed every 30 minutes</span>
+        <span>↻ Expired offers removed automatically</span>
         <span>✓ Affiliate links converted</span>
         <span>₹ Final price confirmed on retailer</span>
-        <a href="https://web.telegram.org/k/#@pricevichar" target="_blank" rel="noopener">
-          Get instant alerts on Telegram →
-        </a>
       </div>
     </section>
   );

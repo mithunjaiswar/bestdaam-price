@@ -32,14 +32,6 @@ export default async function StartPage() {
         <div className="social-start-actions">
           <Link href="/?focus=search" className="buy-btn">Search a product</Link>
           <Link href="/deals" className="secondary-btn">See today&apos;s deals</Link>
-          <a
-            href="https://web.telegram.org/k/#@pricevichar"
-            target="_blank"
-            rel="noopener"
-            className="secondary-btn"
-          >
-            Join Telegram alerts
-          </a>
         </div>
         <div className="social-proof-strip" aria-label="PriceVichar shopping checks">
           <span>✓ Price freshness shown</span>

@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   getCategories,
   getLowestPrice,
   getAmazonSearchUrl,
   formatINR,
 } from "../../lib/helpers";
+import { formatCheckDate } from "../../lib/price-insights";
 import {
   getSearchLabel,
   searchProducts,
@@ -117,12 +117,34 @@ function findGroupForCategory(category) {
   );
 }
 
+// The address bar is updated with history.replaceState (no server round
+// trip), so when the browser restores this page from Next.js's cache (for
+// example with the back button) the server-provided filters can be older
+// than the URL. Prefer the URL whenever it is available.
+function readFiltersFromUrl(fallback) {
+  if (typeof window === "undefined") {
+    return fallback;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+
+  return {
+    query: params.get("q") ?? "",
+    category: params.get("category") ?? "All",
+    group: params.get("group") ?? "",
+    store: params.get("store") ?? "All",
+    budget: params.get("budget") ?? "all",
+    sort: params.get("sort") ?? "price-low-high",
+  };
+}
+
 export default function HomeClient({
   products,
   latestOffers = [],
-  initialFilters = {},
+  initialFilters: serverFilters = {},
+  catalogFreshness = {},
 }) {
-  const router = useRouter();
+  const [initialFilters] = useState(() => readFiltersFromUrl(serverFilters));
   const initialQuery = initialFilters.query || "";
   const initialCategory = initialFilters.category || "All";
   const initialGroup =
@@ -269,12 +291,23 @@ export default function HomeClient({
     const nextUrl = `${params.toString() ? `/?${params.toString()}` : "/"}${window.location.hash}`;
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
-    if (nextUrl !== currentUrl) {
-      router.replace(nextUrl, { scroll: false });
+    if (nextUrl === currentUrl) {
+      return undefined;
     }
+
+    // Update the address bar only. router.replace() re-requested this dynamic
+    // page from the server on every keystroke, downloading the full catalog
+    // (~2.8 MB) each time. Filtering already runs on the client, so a shallow
+    // history update is enough; debounce it so typing stays smooth.
+    const timer = window.setTimeout(() => {
+      // Pass null so Next.js keeps its router state in sync with the new URL
+      // (needed for the back button to restore this search).
+      window.history.replaceState(null, "", nextUrl);
+    }, 400);
+
+    return () => window.clearTimeout(timer);
   }, [
     query,
-    router,
     selectedBudget,
     selectedCategory,
     selectedCategoryGroup,
@@ -388,10 +421,14 @@ export default function HomeClient({
   return (
     <>
       <section className="hero">
-        <div className="hero-eyebrow">
-          <span className="status-dot" />
-          Prices checked daily
-        </div>
+        {catalogFreshness.lastUpdated ? (
+          <div className={`hero-eyebrow ${catalogFreshness.tone === "fresh" ? "" : "hero-eyebrow-stale"}`.trim()}>
+            <span className="status-dot" />
+            {catalogFreshness.tone === "fresh"
+              ? "Prices checked daily"
+              : `Prices last checked ${formatCheckDate(catalogFreshness.lastUpdated)}`}
+          </div>
+        ) : null}
         <h1>
           Search. Compare. Think.
           <span> Buy better.</span>
@@ -623,7 +660,9 @@ export default function HomeClient({
               </p>
               {requestState === "sent" ? (
                 <p className="request-status success">
-                  Request received. We&apos;ll process it through the product queue.
+                  Request sent. We review requests and add products we can
+                  verify — this can take a few days, so you can also search
+                  Flipkart or Amazon directly.
                 </p>
               ) : null}
               {requestState === "error" ? (
@@ -656,7 +695,7 @@ export default function HomeClient({
                 {requestState === "sending"
                   ? "Saving request…"
                   : requestState === "sent"
-                    ? "Request saved ✓"
+                    ? "Request sent ✓"
                     : "Request this product"}
               </button>
             </div>

@@ -1,6 +1,7 @@
 import { fetchProducts } from "../lib/products";
 import { getCurrentEarnKaroOffers } from "../lib/earnkaro-offers";
 import HomeClient from "./components/HomeClient";
+import { getCatalogFreshness } from "../lib/price-insights";
 
 export const revalidate = 600;
 
@@ -14,6 +15,7 @@ export const metadata = {
 export default async function HomePage({ searchParams }) {
   const products = await fetchProducts();
   const latestOffers = getCurrentEarnKaroOffers().slice(0, 8);
+  const { lastUpdated, tone } = getCatalogFreshness(products);
   const params = await searchParams;
   const initialFilters = {
     query: typeof params?.q === "string" ? params.q : "",
@@ -29,6 +31,7 @@ export default async function HomePage({ searchParams }) {
       products={products}
       latestOffers={latestOffers}
       initialFilters={initialFilters}
+      catalogFreshness={{ lastUpdated, tone }}
     />
   );
 }
