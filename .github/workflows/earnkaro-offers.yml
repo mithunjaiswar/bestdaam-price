@@ -2,7 +2,10 @@ name: EarnKaro offer sync
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # Every 3 hours. The source Telegram channel has had no new offers since
+    # 26 Aug 2026, so a 30-minute poll only used Actions minutes. Run it
+    # manually (workflow_dispatch) after posting new offers.
+    - cron: "41 */3 * * *"
   workflow_dispatch:
 
 permissions:

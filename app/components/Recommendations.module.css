@@ -71,3 +71,16 @@
   .collection .media img { height: 190px; }
   .collection .railControls { align-self: flex-start; }
 }
+
+/* Phones: the slider sits under the homepage search, so keep its heading to
+   one compact row and let the product cards show on the first screen.
+   Swiping replaces the arrow buttons. */
+@media (max-width: 640px) {
+  .collection { margin: 18px 0 24px; padding: 16px 14px 8px; border-radius: 20px; }
+  .collection .heading { flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 12px; }
+  .collection .heading h1, .collection .heading h2 { margin: 2px 0 0; font-size: 21px; }
+  .collection .heading > div > p:not(.eyebrow), .collection .heading .eyebrow { display: none; }
+  .collection .railControls { display: none; }
+  .collection .card { flex-basis: 220px; }
+  .collection .media img { height: 150px; }
+}

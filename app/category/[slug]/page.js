@@ -18,9 +18,10 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }) {
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
   const categories = getCategories(getLocalProducts());
-  const category = findCategoryBySlug(categories, params.slug);
+  const category = findCategoryBySlug(categories, slug);
 
   if (!category) {
     return {};
@@ -29,14 +30,15 @@ export function generateMetadata({ params }) {
   return {
     title: `Compare ${category} Prices | PriceVichar`,
     description: `Compare verified ${category} prices and find the best available deal on PriceVichar.`,
-    alternates: { canonical: `/category/${params.slug}` },
+    alternates: { canonical: `/category/${slug}` },
   };
 }
 
 export default async function CategoryPage({ params }) {
+  const { slug } = await params;
   const products = await fetchProducts();
   const categories = getCategories(products);
-  const category = findCategoryBySlug(categories, params.slug);
+  const category = findCategoryBySlug(categories, slug);
 
   if (!category) {
     notFound();
@@ -57,7 +59,7 @@ export default async function CategoryPage({ params }) {
   };
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
-    { name: category, path: `/category/${params.slug}` },
+    { name: category, path: `/category/${slug}` },
   ]);
 
   return (

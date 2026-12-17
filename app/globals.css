@@ -2618,3 +2618,90 @@ main.container {
   background: #d97706;
   box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.14);
 }
+
+/* Recommendations slider directly under the homepage search. The hero is
+   centre-aligned; the slider keeps its own left-aligned layout. */
+.hero-recommendations {
+  margin: 8px 0 28px;
+  text-align: left;
+}
+
+/* Phone bottom navigation */
+.mobile-tab-bar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  /* The tab bar now carries "Our picks"; keep the header to logo + Saved. */
+  .header-nav > a.recommendations-nav-link {
+    display: none;
+  }
+
+  .mobile-tab-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  .mobile-tab-bar a {
+    display: flex;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .mobile-tab-bar a.active {
+    color: var(--primary);
+  }
+
+  .mobile-tab-bar svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Smaller hero so search and picks are visible on the first screen. */
+  .hero {
+    padding-top: 22px;
+    padding-bottom: 18px;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    margin-bottom: 10px;
+    font-size: 34px;
+  }
+
+  .hero > p {
+    margin-bottom: 16px;
+    font-size: 15px;
+  }
+
+  .hero-recommendations {
+    margin-bottom: 18px;
+  }
+}

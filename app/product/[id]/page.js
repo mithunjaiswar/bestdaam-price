@@ -32,8 +32,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }) {
+  const { id } = await params;
   const products = await fetchProducts();
-  const product = products.find((p) => p.id === params.id);
+  const product = products.find((p) => p.id === id);
 
   if (!product) return {};
 
@@ -60,8 +61,9 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProductPage({ params }) {
+  const { id } = await params;
   const products = await fetchProducts();
-  const product = products.find((p) => p.id === params.id);
+  const product = products.find((p) => p.id === id);
 
   if (!product) notFound();
 

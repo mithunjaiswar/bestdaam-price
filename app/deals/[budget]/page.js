@@ -10,8 +10,9 @@ export function generateStaticParams() {
   return Object.keys(BUDGET_PAGES).map((budget) => ({ budget }));
 }
 
-export function generateMetadata({ params }) {
-  const budget = BUDGET_PAGES[params.budget];
+export async function generateMetadata({ params }) {
+  const { budget: budgetKey } = await params;
+  const budget = BUDGET_PAGES[budgetKey];
 
   if (!budget) {
     return {};
@@ -20,19 +21,20 @@ export function generateMetadata({ params }) {
   return {
     title: `${budget.heading} | PriceVichar`,
     description: budget.description,
-    alternates: { canonical: `/deals/${params.budget}` },
+    alternates: { canonical: `/deals/${budgetKey}` },
   };
 }
 
 export default async function BudgetDealsPage({ params }) {
-  const budget = BUDGET_PAGES[params.budget];
+  const { budget: budgetKey } = await params;
+  const budget = BUDGET_PAGES[budgetKey];
 
   if (!budget) {
     notFound();
   }
 
   const products = await fetchProducts();
-  const matches = getBudgetProducts(products, params.budget);
+  const matches = getBudgetProducts(products, budgetKey);
 
   return (
     <>

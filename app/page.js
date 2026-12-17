@@ -3,7 +3,7 @@ import { getCurrentEarnKaroOffers } from "../lib/earnkaro-offers";
 import HomeClient from "./components/HomeClient";
 import { getCatalogFreshness } from "../lib/price-insights";
 import { getFeaturedDeals } from "../lib/deals";
-import { getTrendingProducts } from "../lib/trending";
+import { getTrendingProducts, rankTrendingProducts } from "../lib/trending";
 import { toClientProducts } from "../lib/client-products";
 
 export const revalidate = 600;
@@ -15,27 +15,26 @@ export const metadata = {
   alternates: { canonical: "/" },
 };
 
-export default async function HomePage({ searchParams }) {
+// Static and edge-cached: filters in the URL (?q=, ?category=, ...) are
+// applied in the browser by HomeClient, so the page does not read
+// searchParams and is not rendered per request.
+export default async function HomePage() {
   const products = await fetchProducts();
   const latestOffers = getCurrentEarnKaroOffers().slice(0, 8);
   const { lastUpdated, tone } = getCatalogFreshness(products);
-  const params = await searchParams;
-  const initialFilters = {
-    query: typeof params?.q === "string" ? params.q : "",
-    category: typeof params?.category === "string" ? params.category : "All",
-    group: typeof params?.group === "string" ? params.group : "",
-    store: typeof params?.store === "string" ? params.store : "All",
-    budget: typeof params?.budget === "string" ? params.budget : "all",
-    sort: typeof params?.sort === "string" ? params.sort : "price-low-high",
-  };
+  const popularityRanks = new Map(
+    rankTrendingProducts(products, "week").map((product, index) => [
+      product.id,
+      index,
+    ])
+  );
 
   return (
     <HomeClient
-      products={toClientProducts(products)}
+      products={toClientProducts(products, { popularityRanks })}
       featuredDeals={toClientProducts(getFeaturedDeals(products, 8))}
       trendingProducts={toClientProducts(getTrendingProducts(products, "week", 10))}
       latestOffers={latestOffers}
-      initialFilters={initialFilters}
       catalogFreshness={{ lastUpdated, tone }}
     />
   );

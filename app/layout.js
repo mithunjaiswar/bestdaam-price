@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import VisitTracker from "./components/VisitTracker";
 import SavedProductsNav from "./components/SavedProductsNav";
+import MobileTabBar from "./components/MobileTabBar";
 import { absoluteUrl, safeJsonLd } from "../lib/seo";
 
 export const metadata = {
@@ -88,6 +89,7 @@ export default function RootLayout({ children }) {
           </div>
         </header>
         <main className="container">{children}</main>
+        <MobileTabBar />
         <Suspense fallback={null}>
           <VisitTracker />
         </Suspense>

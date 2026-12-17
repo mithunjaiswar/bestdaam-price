@@ -115,24 +115,29 @@ function findGroupForCategory(category) {
   );
 }
 
-// The address bar is updated with history.replaceState (no server round
-// trip), so when the browser restores this page from Next.js's cache (for
-// example with the back button) the server-provided filters can be older
-// than the URL. Prefer the URL whenever it is available.
-function readFiltersFromUrl(fallback) {
-  if (typeof window === "undefined") {
-    return fallback;
-  }
+const DEFAULT_FILTERS = {
+  query: "",
+  category: "All",
+  group: "",
+  store: "All",
+  budget: "all",
+  sort: "recommended",
+};
 
+// The homepage is statically rendered with DEFAULT_FILTERS; the filters in
+// the address bar are applied after mount. The address bar is kept in sync
+// with history.replaceState (no server round trip), so the URL is also what
+// restores a search when the user comes back with the back button.
+function readFiltersFromUrl() {
   const params = new URLSearchParams(window.location.search);
 
   return {
-    query: params.get("q") ?? "",
-    category: params.get("category") ?? "All",
-    group: params.get("group") ?? "",
-    store: params.get("store") ?? "All",
-    budget: params.get("budget") ?? "all",
-    sort: params.get("sort") ?? "price-low-high",
+    query: params.get("q") ?? DEFAULT_FILTERS.query,
+    category: params.get("category") ?? DEFAULT_FILTERS.category,
+    group: params.get("group") ?? DEFAULT_FILTERS.group,
+    store: params.get("store") ?? DEFAULT_FILTERS.store,
+    budget: params.get("budget") ?? DEFAULT_FILTERS.budget,
+    sort: params.get("sort") ?? DEFAULT_FILTERS.sort,
   };
 }
 
@@ -141,25 +146,17 @@ export default function HomeClient({
   latestOffers = [],
   featuredDeals = [],
   trendingProducts = [],
-  initialFilters: serverFilters = {},
   catalogFreshness = {},
 }) {
-  const [initialFilters] = useState(() => readFiltersFromUrl(serverFilters));
-  const initialQuery = initialFilters.query || "";
-  const initialCategory = initialFilters.category || "All";
-  const initialGroup =
-    initialFilters.group || findGroupForCategory(initialCategory);
-  const initialStore = initialFilters.store || "All";
-  const initialBudget = initialFilters.budget || "all";
-  const initialSort = initialFilters.sort || "price-low-high";
-  const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState(initialCategory);
-  const [categoryGroup, setCategoryGroup] = useState(initialGroup);
-  const [store, setStore] = useState(initialStore);
-  const [budget, setBudget] = useState(initialBudget);
-  const [sortOrder, setSortOrder] = useState(initialSort);
+  const [query, setQuery] = useState(DEFAULT_FILTERS.query);
+  const [category, setCategory] = useState(DEFAULT_FILTERS.category);
+  const [categoryGroup, setCategoryGroup] = useState("all");
+  const [store, setStore] = useState(DEFAULT_FILTERS.store);
+  const [budget, setBudget] = useState(DEFAULT_FILTERS.budget);
+  const [sortOrder, setSortOrder] = useState(DEFAULT_FILTERS.sort);
   const [requestState, setRequestState] = useState("idle");
   const restoredScroll = useRef(false);
+  const skipNextCountReset = useRef(false);
   const [visibleCount, setVisibleCount] = useState(24);
 
   const categories = ["All", ...getCategories(products)];
@@ -239,15 +236,24 @@ export default function HomeClient({
     return matchesCategory && matchesStore && matchesBudget;
   });
   const selectedSort = [
+    "recommended",
     "default",
     "price-low-high",
     "price-high-low",
   ].includes(sortOrder)
     ? sortOrder
-    : "price-low-high";
+    : DEFAULT_FILTERS.sort;
   const results = [...filteredResults];
 
-  if (selectedSort === "price-low-high") {
+  // "Recommended": search results keep their best-match order; without a
+  // search, products follow the server-computed popularity rank.
+  if (selectedSort === "recommended" && !hasQuery) {
+    results.sort(
+      (a, b) =>
+        (a.popularityRank ?? Number.MAX_SAFE_INTEGER) -
+        (b.popularityRank ?? Number.MAX_SAFE_INTEGER)
+    );
+  } else if (selectedSort === "price-low-high") {
     results.sort((a, b) => priceForSelectedStore(a) - priceForSelectedStore(b));
   } else if (selectedSort === "price-high-low") {
     results.sort((a, b) => priceForSelectedStore(b) - priceForSelectedStore(a));
@@ -282,7 +288,7 @@ export default function HomeClient({
       params.set("budget", selectedBudget);
     }
 
-    if (selectedSort !== "price-low-high") {
+    if (selectedSort !== DEFAULT_FILTERS.sort) {
       params.set("sort", selectedSort);
     }
 
@@ -314,6 +320,13 @@ export default function HomeClient({
   ]);
 
   useEffect(() => {
+    // Filters applied from the URL on mount must not undo a restored
+    // "show more" count (see the effect below).
+    if (skipNextCountReset.current) {
+      skipNextCountReset.current = false;
+      return;
+    }
+
     setVisibleCount(24);
   }, [query, selectedBudget, selectedCategory, selectedCategoryGroup, selectedSort, selectedStore]);
 
@@ -323,6 +336,28 @@ export default function HomeClient({
     }
 
     restoredScroll.current = true;
+
+    const urlFilters = readFiltersFromUrl();
+    const urlGroup =
+      urlFilters.group || findGroupForCategory(urlFilters.category);
+
+    if (
+      urlFilters.query !== DEFAULT_FILTERS.query ||
+      urlFilters.category !== DEFAULT_FILTERS.category ||
+      urlGroup !== "all" ||
+      urlFilters.store !== DEFAULT_FILTERS.store ||
+      urlFilters.budget !== DEFAULT_FILTERS.budget ||
+      urlFilters.sort !== DEFAULT_FILTERS.sort
+    ) {
+      skipNextCountReset.current = true;
+      setQuery(urlFilters.query);
+      setCategory(urlFilters.category);
+      setCategoryGroup(urlGroup);
+      setStore(urlFilters.store);
+      setBudget(urlFilters.budget);
+      setSortOrder(urlFilters.sort);
+    }
+
     if (window.location.hash || window.sessionStorage.getItem("bestdaam-home-url") !== `${window.location.pathname}${window.location.search}`) {
       return;
     }
@@ -481,6 +516,12 @@ export default function HomeClient({
           )}
         </div>
 
+        {!hasQuery ? (
+          <div className="hero-recommendations">
+            <Recommendations compact />
+          </div>
+        ) : null}
+
         {!hasQuery ? <LatestOfferRail offers={latestOffers} /> : null}
 
         <section className="category-browser" aria-labelledby="category-heading">
@@ -617,6 +658,7 @@ export default function HomeClient({
                 onChange={(event) => setSortOrder(event.target.value)}
                 aria-label="Sort products"
               >
+                <option value="recommended">Recommended</option>
                 <option value="default">Catalog order</option>
                 <option value="price-low-high">Price: Low to High</option>
                 <option value="price-high-low">Price: High to Low</option>
@@ -728,7 +770,6 @@ export default function HomeClient({
       selectedStore === "All" &&
       selectedBudget === "all" ? (
         <>
-        <Recommendations compact />
         <section className="featured-deals-section trending-section homepage-slider-section">
           <div className="section-heading-row">
             <div>
