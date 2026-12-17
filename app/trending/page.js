@@ -4,6 +4,7 @@ import { fetchProducts } from "../../lib/products";
 import { getCategories } from "../../lib/helpers";
 import { rankTrendingProducts } from "../../lib/trending";
 import { slugify } from "../../lib/slugs";
+import { toClientProducts } from "../../lib/client-products";
 
 export const metadata = {
   title: "Trending Products This Week | PriceVichar",
@@ -80,7 +81,7 @@ export default async function TrendingPage({ searchParams }) {
         and shares). Rankings are directional and do not represent units sold.
       </div>
 
-      <TrendingGrid products={visible} />
+      <TrendingGrid products={toClientProducts(visible)} />
     </>
   );
 }

@@ -13,8 +13,6 @@ import {
   getSearchLabel,
   searchProducts,
 } from "../../lib/search";
-import { getFeaturedDeals } from "../../lib/deals";
-import { getTrendingProducts } from "../../lib/trending";
 import { trackEvent } from "../../lib/tracking";
 import DealGrid from "./DealGrid";
 import TrendingGrid from "./TrendingGrid";
@@ -141,6 +139,8 @@ function readFiltersFromUrl(fallback) {
 export default function HomeClient({
   products,
   latestOffers = [],
+  featuredDeals = [],
+  trendingProducts = [],
   initialFilters: serverFilters = {},
   catalogFreshness = {},
 }) {
@@ -258,8 +258,6 @@ export default function HomeClient({
   const amazonSearchUrl = getAmazonSearchUrl({ name: searchLabel });
   const flipkartSearchUrl = `https://www.flipkart.com/search?q=${encodeURIComponent(searchLabel)}`;
   const requestEndpoint = PRODUCT_REQUEST_URL;
-  const featuredDeals = getFeaturedDeals(products, 8);
-  const trendingProducts = getTrendingProducts(products, "week", 10);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

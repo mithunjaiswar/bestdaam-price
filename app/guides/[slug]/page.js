@@ -4,6 +4,7 @@ import { fetchProducts } from "../../../lib/products";
 import { BUYING_GUIDES, getGuideProducts } from "../../../lib/guides";
 import { absoluteUrl, safeJsonLd } from "../../../lib/seo";
 import DealGrid from "../../components/DealGrid";
+import { toClientProducts } from "../../../lib/client-products";
 
 export const revalidate = 600;
 
@@ -63,7 +64,7 @@ export default async function GuidePage({ params }) {
           </div>
         </div>
         {products.length ? (
-          <DealGrid products={products} />
+          <DealGrid products={toClientProducts(products)} />
         ) : (
           <p className="no-results">No matching verified listings are available right now.</p>
         )}

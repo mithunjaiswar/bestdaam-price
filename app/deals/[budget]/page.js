@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { fetchProducts } from "../../../lib/products";
 import { BUDGET_PAGES, getBudgetProducts } from "../../../lib/deals";
 import DealGrid from "../../components/DealGrid";
+import { toClientProducts } from "../../../lib/client-products";
 
 export const revalidate = 600;
 
@@ -40,7 +41,7 @@ export default async function BudgetDealsPage({ params }) {
         <h1>{budget.heading}</h1>
         <p>{budget.description}</p>
       </section>
-      <DealGrid products={matches} />
+      <DealGrid products={toClientProducts(matches)} />
     </>
   );
 }

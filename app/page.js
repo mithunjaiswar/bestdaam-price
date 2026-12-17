@@ -2,6 +2,9 @@ import { fetchProducts } from "../lib/products";
 import { getCurrentEarnKaroOffers } from "../lib/earnkaro-offers";
 import HomeClient from "./components/HomeClient";
 import { getCatalogFreshness } from "../lib/price-insights";
+import { getFeaturedDeals } from "../lib/deals";
+import { getTrendingProducts } from "../lib/trending";
+import { toClientProducts } from "../lib/client-products";
 
 export const revalidate = 600;
 
@@ -28,7 +31,9 @@ export default async function HomePage({ searchParams }) {
 
   return (
     <HomeClient
-      products={products}
+      products={toClientProducts(products)}
+      featuredDeals={toClientProducts(getFeaturedDeals(products, 8))}
+      trendingProducts={toClientProducts(getTrendingProducts(products, "week", 10))}
       latestOffers={latestOffers}
       initialFilters={initialFilters}
       catalogFreshness={{ lastUpdated, tone }}

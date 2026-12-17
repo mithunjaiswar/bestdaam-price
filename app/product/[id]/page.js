@@ -22,6 +22,7 @@ import {
   parseRatingCount,
   safeJsonLd,
 } from "../../../lib/seo";
+import { toClientProducts } from "../../../lib/client-products";
 
 export const revalidate = 600;
 export const dynamicParams = true;
@@ -267,7 +268,7 @@ export default async function ProductPage({ params }) {
             </div>
             <p>Matched by category, product words and price range.</p>
           </div>
-          <DealGrid products={similarProducts} />
+          <DealGrid products={toClientProducts(similarProducts)} />
         </section>
       )}
 

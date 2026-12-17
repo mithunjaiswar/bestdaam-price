@@ -5,6 +5,7 @@ import { getTrendingProducts } from "../../lib/trending";
 import { BUYING_GUIDES } from "../../lib/guides";
 import TrendingGrid from "../components/TrendingGrid";
 import LatestOfferRail from "../components/LatestOfferRail";
+import { toClientProducts } from "../../lib/client-products";
 
 export const revalidate = 600;
 
@@ -50,7 +51,7 @@ export default async function StartPage() {
           </div>
           <Link href="/trending" className="text-link">See all trending products →</Link>
         </div>
-        <TrendingGrid products={trending} />
+        <TrendingGrid products={toClientProducts(trending)} />
       </section>
 
       <section className="social-start-section" aria-labelledby="social-guides-title">

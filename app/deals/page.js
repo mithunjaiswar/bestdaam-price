@@ -6,6 +6,7 @@ import { getCurrentEarnKaroOffers } from "../../lib/earnkaro-offers";
 import CuelinksOfferGrid from "../components/CuelinksOfferGrid";
 import EarnKaroOfferGrid from "../components/EarnKaroOfferGrid";
 import DealGrid from "../components/DealGrid";
+import { toClientProducts } from "../../lib/client-products";
 
 export const metadata = {
   title: "Today's Affordable Deals | PriceVichar",
@@ -52,7 +53,7 @@ export default async function DealsPage() {
             <h2 id="catalog-deals-title">Affordable product picks</h2>
           </div>
         </div>
-      <DealGrid products={deals} />
+      <DealGrid products={toClientProducts(deals)} />
       </section>
     </>
   );

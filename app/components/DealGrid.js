@@ -24,7 +24,7 @@ export default function DealGrid({ products, limit }) {
             })
           }
         >
-          <span className="deal-badge">{getDealBadge(product)}</span>
+          <span className="deal-badge">{product.dealBadge ?? getDealBadge(product)}</span>
           <div className="card-media">
             {product.image ? (
               <img

@@ -1,5 +1,6 @@
 import { fetchProducts } from "../../lib/products";
 import SavedProductsClient from "../components/SavedProductsClient";
+import { toClientProducts } from "../../lib/client-products";
 
 export const metadata = {
   title: "Saved Products | PriceVichar",
@@ -25,7 +26,7 @@ export default async function SavedProductsPage() {
           latest available prices.
         </p>
       </div>
-      <SavedProductsClient products={products} />
+      <SavedProductsClient products={toClientProducts(products)} />
     </section>
   );
 }

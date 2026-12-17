@@ -8,6 +8,7 @@ import {
   buildBreadcrumbJsonLd,
   safeJsonLd,
 } from "../../../lib/seo";
+import { toClientProducts } from "../../../lib/client-products";
 
 export const revalidate = 600;
 
@@ -69,7 +70,7 @@ export default async function CategoryPage({ params }) {
           available stores.
         </p>
       </section>
-      <DealGrid products={matches} />
+      <DealGrid products={toClientProducts(matches)} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
