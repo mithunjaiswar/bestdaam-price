@@ -8,17 +8,17 @@ import {
   getAmazonSearchUrl,
   formatINR,
 } from "../../lib/helpers";
-import { formatCheckDate } from "../../lib/price-insights";
+import {
+  formatCheckDate,
+  formatOfferCheckDate,
+  getFreshness,
+} from "../../lib/price-insights";
 import {
   getSearchLabel,
   searchProducts,
 } from "../../lib/search";
 import { trackEvent } from "../../lib/tracking";
-import DealGrid from "./DealGrid";
-import TrendingGrid from "./TrendingGrid";
 import SaveProductButton from "./SaveProductButton";
-import LatestOfferRail from "./LatestOfferRail";
-import Recommendations from "./Recommendations";
 
 const PRODUCT_REQUEST_URL =
   process.env.NEXT_PUBLIC_PRODUCT_REQUEST_URL ||
@@ -143,9 +143,6 @@ function readFiltersFromUrl() {
 
 export default function HomeClient({
   products,
-  latestOffers = [],
-  featuredDeals = [],
-  trendingProducts = [],
   catalogFreshness = {},
 }) {
   const [query, setQuery] = useState(DEFAULT_FILTERS.query);
@@ -157,13 +154,9 @@ export default function HomeClient({
   const [requestState, setRequestState] = useState("idle");
   const restoredScroll = useRef(false);
   const skipNextCountReset = useRef(false);
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const categories = ["All", ...getCategories(products)];
-  const categoryCounts = products.reduce((counts, product) => {
-    counts[product.category] = (counts[product.category] || 0) + 1;
-    return counts;
-  }, {});
   const availableCategoryGroups = CATEGORY_GROUPS.map((group) => ({
     ...group,
     categories: group.categories.filter((item) => categories.includes(item)),
@@ -327,7 +320,7 @@ export default function HomeClient({
       return;
     }
 
-    setVisibleCount(24);
+    setVisibleCount(12);
   }, [query, selectedBudget, selectedCategory, selectedCategoryGroup, selectedSort, selectedStore]);
 
   useEffect(() => {
@@ -370,7 +363,7 @@ export default function HomeClient({
     }
 
     const savedCount = Number(window.sessionStorage.getItem("bestdaam-home-count"));
-    if (Number.isFinite(savedCount) && savedCount > 24) setVisibleCount(savedCount);
+    if (Number.isFinite(savedCount) && savedCount > 12) setVisibleCount(savedCount);
 
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
@@ -452,23 +445,20 @@ export default function HomeClient({
   }
 
   return (
-    <>
+    <div className="home-page">
       <section className="hero">
         {catalogFreshness.lastUpdated ? (
           <div className={`hero-eyebrow ${catalogFreshness.tone === "fresh" ? "" : "hero-eyebrow-stale"}`.trim()}>
             <span className="status-dot" />
-            {catalogFreshness.tone === "fresh"
-              ? "Prices checked daily"
-              : `Prices last checked ${formatCheckDate(catalogFreshness.lastUpdated)}`}
+            {`Latest price history: ${formatCheckDate(catalogFreshness.lastUpdated)}`}
           </div>
         ) : null}
         <h1>
-          Search. Compare. Think.
+          Compare with care.
           <span> Buy better.</span>
         </h1>
         <p>
-          Everything you need to make a smarter choice—right here on
-          PriceVichar.
+          Find the right product at a price that feels right.
         </p>
 
         <div className="search-shell">
@@ -516,20 +506,12 @@ export default function HomeClient({
           )}
         </div>
 
-        {!hasQuery ? (
-          <div className="hero-recommendations">
-            <Recommendations compact />
-          </div>
-        ) : null}
-
-        {!hasQuery ? <LatestOfferRail offers={latestOffers} /> : null}
-
         <section className="category-browser" aria-labelledby="category-heading">
           <div className="category-heading-row">
             <div>
               <h2 id="category-heading"><span>Shop by category</span></h2>
             </div>
-            <span>Select a category to explore</span>
+            <span>{categories.length - 1} categories</span>
           </div>
 
           <div className="category-groups">
@@ -618,7 +600,7 @@ export default function HomeClient({
 
         <div className="results-toolbar">
           <div>
-            <span className="results-kicker">Explore our catalog</span>
+            <span className="results-kicker">The catalog</span>
             <p>{results.length.toLocaleString("en-IN")} products found</p>
           </div>
           <div className="filter-controls">
@@ -743,69 +725,6 @@ export default function HomeClient({
         </div>
       ) : null}
 
-      {!hasQuery &&
-      selectedCategory === "All" &&
-      selectedStore === "All" &&
-      selectedBudget === "all" ? (
-        <section className="amazon-growth-banner" aria-labelledby="amazon-growth-title">
-          <div>
-            <span className="results-kicker">Useful shopping shortcuts</span>
-            <h2 id="amazon-growth-title">Explore popular needs on Amazon</h2>
-            <p>
-              Start with curated search ideas, then confirm the exact product,
-              seller and final price on Amazon India.
-            </p>
-          </div>
-          <Link
-            href="/amazon-deals?utm_source=pricevichar&utm_medium=website&utm_campaign=amazon_10_sales"
-            className="buy-btn amazon-search-btn"
-          >
-            Explore Amazon picks →
-          </Link>
-        </section>
-      ) : null}
-
-      {!hasQuery &&
-      selectedCategory === "All" &&
-      selectedStore === "All" &&
-      selectedBudget === "all" ? (
-        <>
-        <section className="featured-deals-section trending-section homepage-slider-section">
-          <div className="section-heading-row">
-            <div>
-              <span className="results-kicker">Shopping pulse</span>
-              <h2>Trending this week</h2>
-              <p className="section-subtitle">
-                Popularity signals from Flipkart and PriceVichar shopper activity.
-              </p>
-            </div>
-            <Link href="/trending" className="text-link">
-              See full ranking →
-            </Link>
-          </div>
-          <TrendingGrid products={trendingProducts} />
-        </section>
-        </>
-      ) : null}
-
-      {!hasQuery &&
-      selectedCategory === "All" &&
-      selectedStore === "All" &&
-      selectedBudget === "all" ? (
-        <section className="featured-deals-section homepage-slider-section">
-          <div className="section-heading-row">
-            <div>
-              <span className="results-kicker">Affordable picks</span>
-              <h2>Today&apos;s deals</h2>
-            </div>
-            <Link href="/deals" className="text-link">
-              View all deals →
-            </Link>
-          </div>
-          <DealGrid products={featuredDeals} />
-        </section>
-      ) : null}
-
       {missingProduct ? (
         <div className="no-results missing-product">
           <span className="empty-icon">⌕</span>
@@ -869,8 +788,20 @@ export default function HomeClient({
                     ? `Available on ${selectedStore}`
                     : p.prices.length > 1
                     ? `Compare across ${p.prices.length} stores`
-                    : "1 verified price"}
+                    : "1 store price"}
                 </div>
+                {(() => {
+                  const offer = selectedStore === "All"
+                    ? p.prices.reduce((best, item) => item.price < best.price ? item : best, p.prices[0])
+                    : p.prices.find((item) => item.store === selectedStore);
+                  return offer ? (
+                    <div className="stores">
+                      {offer.checkedAt
+                        ? `Checked ${formatOfferCheckDate(offer.checkedAt)} · ${getFreshness(offer.checkedAt).label}`
+                        : "Price check time unavailable"}
+                    </div>
+                  ) : null;
+                })()}
                 <div className="card-cta">
                   Compare prices <span aria-hidden="true">→</span>
                 </div>
@@ -882,9 +813,9 @@ export default function HomeClient({
       {results.length > visibleCount && !missingProduct && !emptyStoreResults ? (
         <div className="catalog-load-more">
           <p>Showing {Math.min(visibleCount, results.length)} of {results.length} products</p>
-          <button type="button" className="secondary-btn" onClick={() => setVisibleCount((count) => count + 24)}>Show more products</button>
+          <button type="button" className="secondary-btn" onClick={() => setVisibleCount((count) => count + 12)}>Show 12 more</button>
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

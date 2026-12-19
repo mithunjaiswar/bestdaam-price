@@ -32,6 +32,18 @@ for (const [index, product] of products.entries()) {
     if (entry.affiliateUrl) {
       assert(/^https:\/\//.test(entry.affiliateUrl), `${label}: affiliate URL must use HTTPS`);
     }
+    if (entry.checkedAt !== undefined && entry.checkedAt !== null) {
+      assert(
+        typeof entry.checkedAt === "string" &&
+          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(entry.checkedAt) &&
+          Number.isFinite(Date.parse(entry.checkedAt)),
+        `${label}: ${entry.store} checkedAt must be an ISO timestamp with timezone`,
+      );
+      assert(
+        typeof entry.source === "string" && entry.source.trim(),
+        `${label}: ${entry.store} checkedAt requires a source`,
+      );
+    }
   }
 
   if (product.priceHistory !== undefined) {

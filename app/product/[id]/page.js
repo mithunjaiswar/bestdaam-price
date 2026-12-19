@@ -14,7 +14,11 @@ import ShareButtons from "../../components/ShareButtons";
 import StoreDealLink from "../../components/StoreDealLink";
 import SaveProductButton from "../../components/SaveProductButton";
 import DealGrid from "../../components/DealGrid";
-import { getPriceInsights, getFreshness } from "../../../lib/price-insights";
+import {
+  getPriceInsights,
+  getFreshness,
+  formatOfferCheckDate,
+} from "../../../lib/price-insights";
 import { getSimilarProducts } from "../../../lib/recommendations";
 import {
   absoluteUrl,
@@ -76,7 +80,6 @@ export default async function ProductPage({ params }) {
   );
   const history = getPriceHistory(product);
   const insights = getPriceInsights(history, lowest);
-  const freshness = getFreshness(product.lastUpdated);
   const similarProducts = getSimilarProducts(products, product);
   const ratingValue = Number(product.rating);
   const ratingCount = parseRatingCount(product.ratings_reviews);
@@ -143,13 +146,12 @@ export default async function ProductPage({ params }) {
           <h1>{product.name}</h1>
           {product.lastUpdated && (
             <p className="last-updated">
-              Last price check: {product.lastUpdated} · {freshness.label}
-              {freshness.daysOld !== null ? ` (${freshness.daysOld} days ago)` : ""}
+              Latest recorded price history: {product.lastUpdated}
             </p>
           )}
-          <p className={`freshness-note ${freshness.tone}`}>
-            Store prices can change after our last check. Always confirm the final
-            price and availability on the retailer website.
+          <p className="freshness-note aging">
+            Each store price shows its own check time when available. Prices and
+            availability may change; confirm the final amount with the retailer.
           </p>
         </div>
       </div>
@@ -187,6 +189,11 @@ export default async function ProductPage({ params }) {
                 <td>
                   {entry.store}
                   {isBest && <span className="best-badge">BEST PRICE</span>}
+                  <small className="offer-provenance">
+                    {entry.checkedAt
+                      ? `Checked ${formatOfferCheckDate(entry.checkedAt)} · ${getFreshness(entry.checkedAt).label}${entry.source ? ` · ${entry.source.replaceAll("_", " ")}` : ""}`
+                      : "Check time not recorded"}
+                  </small>
                 </td>
                 <td className="amount">{formatINR(entry.price)}</td>
                 <td>{isBest ? "—" : `+${formatINR(entry.price - lowest)}`}</td>
