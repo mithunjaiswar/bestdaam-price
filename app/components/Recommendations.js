@@ -4,6 +4,7 @@ import Link from "next/link";
 import picks from "../../data/recommendations.json";
 import { trackEvent } from "../../lib/tracking";
 import styles from "./Recommendations.module.css";
+import ProductImage from "./ProductImage";
 
 export default function Recommendations({ productId }) {
   const detailed = Boolean(productId);
@@ -24,7 +25,7 @@ export default function Recommendations({ productId }) {
             <div className={styles.media}>
               {!detailed && <span className={styles.pickLabel}>PriceVichar pick</span>}
               <Link href={`/recommendations/${pick.id}`} aria-label={`View details for ${pick.name}`}>
-                <img src={pick.image} alt={`${pick.brand} ${pick.name}`} width="600" height="600" referrerPolicy="no-referrer" loading={detailed || index === 0 ? "eager" : "lazy"} />
+                <ProductImage src={pick.image} alt={`${pick.brand} ${pick.name}`} width="600" height="600" referrerPolicy="no-referrer" loading={detailed || index === 0 ? "eager" : "lazy"} />
               </Link>
             </div>
             <div className={styles.copy}>
@@ -35,7 +36,7 @@ export default function Recommendations({ productId }) {
               {detailed && <ul className={styles.features}>{pick.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>}
               <div className={styles.actions}>
                 <a className={`buy-btn ${styles.buy}`} href={pick.affiliateUrl} target="_blank" rel="sponsored nofollow noopener" onClick={() => trackEvent("outbound_store_click", {productId: pick.id, productName: pick.name, category: pick.category, store: "Amazon", query: "recommendations"})}>
-                  Check price & buy on Amazon ↗
+                  Check price on Amazon
                 </a>
               </div>
               {!detailed ? <details className={styles.expander}>

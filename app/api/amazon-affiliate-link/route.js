@@ -17,7 +17,10 @@ function normalizeInput(value) {
   if (!input) return null;
 
   try {
-    return new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+    const url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+    if (!isAmazonIndiaHost(url.hostname) || url.username || url.password) return null;
+    url.protocol = "https:";
+    return url;
   } catch {
     return null;
   }
@@ -26,6 +29,36 @@ function normalizeInput(value) {
 function getAmazonProductId(url) {
   const match = url.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[/?]|$)/i);
   return match?.[1]?.toUpperCase() || null;
+}
+
+async function resolveShortLink(sourceUrl) {
+  let destination = sourceUrl;
+  const signal = AbortSignal.timeout(10_000);
+  const redirectStatuses = new Set([301, 302, 303, 307, 308]);
+
+  for (let hop = 0; hop < 6; hop += 1) {
+    const response = await fetch(destination, {
+      redirect: "manual",
+      headers: { "User-Agent": "PriceVichar Affiliate Link Builder" },
+      signal,
+    });
+
+    if (!redirectStatuses.has(response.status)) {
+      if (!response.ok) throw new Error("Amazon short link could not be resolved.");
+      return destination;
+    }
+
+    const location = response.headers.get("location");
+    if (!location) throw new Error("Amazon short link returned no destination.");
+
+    const next = new URL(location, destination);
+    if (next.protocol !== "https:" || !isAmazonIndiaHost(next.hostname)) {
+      throw new Error("Amazon short link redirected outside Amazon India.");
+    }
+    destination = next;
+  }
+
+  throw new Error("Amazon short link redirected too many times.");
 }
 
 export async function POST(request) {
@@ -40,15 +73,10 @@ export async function POST(request) {
   }
 
   let destination = sourceUrl;
-  try {
-    const response = await fetch(sourceUrl, {
-      redirect: "follow",
-      headers: { "User-Agent": "PriceVichar Affiliate Link Builder" },
-      signal: AbortSignal.timeout(10_000),
-    });
-    destination = new URL(response.url);
-  } catch {
-    if (sourceUrl.hostname.endsWith("amzn.in")) {
+  if (sourceUrl.hostname === "amzn.in" || sourceUrl.hostname.endsWith(".amzn.in")) {
+    try {
+      destination = await resolveShortLink(sourceUrl);
+    } catch {
       return NextResponse.json(
         { error: "Amazon short link could not be resolved. Please try again." },
         { status: 422 }

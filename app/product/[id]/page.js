@@ -10,6 +10,7 @@ import {
 } from "../../../lib/helpers";
 import PriceHistoryChart from "../../components/PriceHistoryChart";
 import BackToSearchLink from "../../components/BackToSearchLink";
+import ProductImage from "../../components/ProductImage";
 import ShareButtons from "../../components/ShareButtons";
 import StoreDealLink from "../../components/StoreDealLink";
 import SaveProductButton from "../../components/SaveProductButton";
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }) {
 
   return {
     title: `${product.name} — Price Comparison | PriceVichar`,
-    description: `Compare the best available price for ${product.name} — ${formatINR(
+    description: `Compare the lowest recorded offer for ${product.name} — ${formatINR(
       getLowestPrice(product)
     )}${priceSuffix}.`,
     alternates: {
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }) {
     },
     openGraph: {
       title: `${product.name} — Price Comparison | PriceVichar`,
-      description: `Compare current prices for ${product.name} from ${formatINR(
+      description: `Review recorded offers for ${product.name} from ${formatINR(
         getLowestPrice(product)
       )}.`,
       url: `/product/${product.id}`,
@@ -107,7 +108,6 @@ export default async function ProductPage({ params }) {
       lowPrice: lowest,
       highPrice: highest,
       offerCount: product.prices.length,
-      availability: "https://schema.org/InStock",
       url: absoluteUrl(`/product/${product.id}`),
     },
   };
@@ -130,12 +130,7 @@ export default async function ProductPage({ params }) {
       <div className="product-head product-head-with-image">
         <div className="product-detail-media">
           {product.image ? (
-            <img
-              src={product.image}
-              alt={product.name}
-              className="product-detail-image"
-              loading="eager"
-            />
+            <ProductImage src={product.image} alt={product.name} className="product-detail-image" loading="eager" />
           ) : (
             <div className="emoji">{product.emoji}</div>
           )}

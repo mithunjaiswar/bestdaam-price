@@ -19,6 +19,7 @@ import {
 } from "../../lib/search";
 import { trackEvent } from "../../lib/tracking";
 import SaveProductButton from "./SaveProductButton";
+import ProductImage from "./ProductImage";
 
 const PRODUCT_REQUEST_URL =
   process.env.NEXT_PUBLIC_PRODUCT_REQUEST_URL ||
@@ -760,12 +761,7 @@ export default function HomeClient({
               >
                 <div className="card-media">
                   {p.image ? (
-                    <img
-                      src={p.image}
-                      alt={p.name}
-                      className="card-image"
-                      loading="lazy"
-                    />
+                    <ProductImage src={p.image} alt={p.name} className="card-image" loading="lazy" />
                   ) : (
                     <div className="emoji">{p.emoji}</div>
                   )}
@@ -774,7 +770,7 @@ export default function HomeClient({
                 <span className="card-category">{p.category}</span>
                 <h3>{p.name}</h3>
 
-                <div className="from">Best available price</div>
+                <div className="from">Lowest recorded price</div>
 
                 <div className="price">
                   {formatINR(priceForSelectedStore(p))}

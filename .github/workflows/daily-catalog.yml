@@ -21,6 +21,7 @@ jobs:
     env:
       HEADLESS: "true"
       BESTDAAM_SITE_DIR: ${{ github.workspace }}/site
+      FLIPKART_SOURCE_AUTHORIZED: ${{ vars.FLIPKART_SOURCE_AUTHORIZED }}
       EKARO_API_TOKEN: ${{ secrets.EKARO_API_TOKEN }}
       PRODUCT_REQUESTS_API_URL: ${{ secrets.PRODUCT_REQUESTS_API_URL }}
       PRODUCT_REQUESTS_API_TOKEN: ${{ secrets.PRODUCT_REQUESTS_API_TOKEN }}

@@ -1,7 +1,7 @@
 export const metadata = {
   title: "About Us — PriceVichar",
   description:
-    "Learn how PriceVichar helps Indian shoppers review verified prices and recorded price information before buying.",
+    "Learn how PriceVichar helps Indian shoppers compare recorded offers and price history before buying.",
   alternates: { canonical: "/about" },
 };
 
@@ -15,14 +15,14 @@ export default function AboutPage() {
       </p>
       <p>
         The same product can be sold at different prices across online stores.
-        Where we have verified listings for the exact same product, we bring
-        those prices together and highlight the lowest available price. We also
+        Where listings are available for the same product, we bring those
+        recorded offers together and highlight the lowest listed price. We also
         show recorded price information when enough history is available.
       </p>
       <h2>How it works</h2>
       <ul>
         <li>Search for a product (for example: iPhone, mixer grinder, earbuds)</li>
-        <li>Review one or more verified store prices currently in our catalog</li>
+        <li>Review one or more store offers recorded in our catalog</li>
         <li>Compare stores side by side when an exact multi-store match exists</li>
         <li>Check available recorded price history before deciding</li>
         <li>Click through to the store and buy at the best price</li>

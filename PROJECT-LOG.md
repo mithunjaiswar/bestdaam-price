@@ -425,3 +425,9 @@
 
 ### 2026-10-26 — Codex — Exact lint remover social video links
 - Replaced the lint remover's fallback social profiles with Mithun's supplied YouTube Short ZzmwxrWs_5s and Instagram Reel De9eWiyoysJ. Removed share-tracking parameters from both URLs; other recommendations keep their existing links.
+### 2026-12-19 — Codex — Catalog UX and trust review
+- What changed: Limited long category, deals and trending grids to 24 initial cards with progressive loading; added product-image failure placeholders; used recorded-price language, exposed known offer check times, removed unsupported InStock structured data, tightened recommendation/mobile layout, and hardened Amazon short-link redirect validation.
+- Why: Reduce very long pages, keep image failures from breaking card presentation, and align price/availability claims with the data currently present.
+- Files changed: app components, product/category/deals/trending pages, Amazon link API, app/globals.css, lib/helpers.js, daily/request GitHub workflows, plus PROJECT_STATUS.md, TASKS.md, DECISIONS.md and ROADMAP.md. Catalog automation in the separate scraper repository has a default-off authorization guard, offer-level source/timestamp export and guard tests.
+- Verification: Catalog/search/client validation, scraper Python unit tests (7 passed) and production build passed. Local Playwright sweep passed on 17 routes and 5 phone-width routes with no page errors or horizontal overflow; pagination, recommendation expansion, image-failure fallback, stock-schema assertions, recommendation button bounds, final hero wrapping, and Amazon link builder allow/reject paths passed.
+- Notes: Current catalog offers have no per-offer checkedAt/source values. External production routes, retailer images and account-backed integrations could not be verified from this environment; see PROJECT_STATUS.md.

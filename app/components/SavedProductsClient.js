@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { formatINR, getLowestPrice } from "../../lib/helpers";
+import { formatINR, getLowestOffer, getLowestPrice } from "../../lib/helpers";
 import {
   getSavedProductIds,
   SAVED_PRODUCTS_EVENT,
@@ -10,6 +10,8 @@ import {
 import { searchProducts } from "../../lib/search";
 import styles from "./SavedProductsClient.module.css";
 import SaveProductButton from "./SaveProductButton";
+import ProductImage from "./ProductImage";
+import { formatOfferCheckDate } from "../../lib/price-insights";
 
 export default function SavedProductsClient({ products }) {
   const [savedIds, setSavedIds] = useState([]);
@@ -121,7 +123,7 @@ export default function SavedProductsClient({ products }) {
           <Link href={`/product/${product.id}`} className="saved-card-main">
             <div className="saved-card-media">
               {product.image ? (
-                <img src={product.image} alt={product.name} loading="lazy" />
+                <ProductImage src={product.image} alt={product.name} loading="lazy" />
               ) : (
                 <span className="emoji">{product.emoji}</span>
               )}
@@ -134,8 +136,9 @@ export default function SavedProductsClient({ products }) {
               <small>
                 {product.prices.length > 1
                   ? `Compare ${product.prices.length} stores`
-                  : "1 verified price"}
+                  : "1 recorded offer"}
               </small>
+              <small>{formatOfferCheckDate(getLowestOffer(product)?.checkedAt) || "Check time not recorded"}</small>
             </div>
           </Link>
           <SaveProductButton product={product} />

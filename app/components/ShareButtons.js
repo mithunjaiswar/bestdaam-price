@@ -13,7 +13,7 @@ function buildShareUrl(productId, source) {
 }
 
 function shareText(product, price) {
-  return `🔥 Affordable Deal\n\n${product.name}\nCurrent price: ${formatINR(
+  return `PriceVichar listing\n\n${product.name}\nRecorded price: ${formatINR(
     price
   )}\n\nCompare prices on PriceVichar.\nPrices may change. Affiliate link.`;
 }

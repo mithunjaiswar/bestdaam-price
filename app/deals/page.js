@@ -31,7 +31,7 @@ export default async function DealsPage() {
         <span className="landing-eyebrow">Updated with the catalog</span>
         <h1>Today&apos;s affordable picks</h1>
         <p>
-          Useful products under ₹5,000, selected from recently verified
+          Useful products under ₹5,000, selected from recorded catalog offers
           listings. Prices can change at the retailer.
         </p>
         <div className="landing-links">

@@ -8,7 +8,7 @@ export const revalidate = 600;
 export const metadata = {
   title: "PriceVichar — Compare Product Prices Across Indian Stores",
   description:
-    "Compare current prices for mobiles, laptops, electronics, fashion and more across trusted Indian online stores.",
+    "Compare recorded prices for mobiles, laptops, electronics, fashion and more across Indian online stores.",
   alternates: { canonical: "/" },
 };
 

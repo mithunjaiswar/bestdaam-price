@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
 
   return {
     title: `Compare ${category} Prices | PriceVichar`,
-    description: `Compare verified ${category} prices and find the best available deal on PriceVichar.`,
+    description: `Compare recorded ${category} offers and check store prices on PriceVichar.`,
     alternates: { canonical: `/category/${slug}` },
   };
 }
@@ -65,10 +65,10 @@ export default async function CategoryPage({ params }) {
   return (
     <>
       <section className="landing-hero compact">
-        <span className="landing-eyebrow">Compare verified listings</span>
+        <span className="landing-eyebrow">Recorded catalog offers</span>
         <h1>{category}</h1>
         <p>
-          Compare current prices for {category.toLowerCase()} products across
+          Compare recorded prices for {category.toLowerCase()} products across
           available stores.
         </p>
       </section>

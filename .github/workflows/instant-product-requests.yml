@@ -25,6 +25,7 @@ jobs:
     env:
       HEADLESS: "true"
       BESTDAAM_SITE_DIR: ${{ github.workspace }}/site
+      FLIPKART_SOURCE_AUTHORIZED: ${{ vars.FLIPKART_SOURCE_AUTHORIZED }}
       EKARO_API_TOKEN: ${{ secrets.EKARO_API_TOKEN }}
       PRODUCT_REQUESTS_API_URL: ${{ secrets.PRODUCT_REQUESTS_API_URL }}
       PRODUCT_REQUESTS_API_TOKEN: ${{ secrets.PRODUCT_REQUESTS_API_TOKEN }}
@@ -57,10 +58,12 @@ jobs:
 
       - name: Restore current catalog history
         working-directory: scraper
+        if: env.FLIPKART_SOURCE_AUTHORIZED == 'true'
         run: python hydrate_database_from_catalog.py
 
       - name: Process pending customer requests
         working-directory: scraper
+        if: env.FLIPKART_SOURCE_AUTHORIZED == 'true'
         run: |
           # Google Apps Script occasionally returns a short-lived 404 from its
           # redirect host. Retry the same stable deployment before failing the
@@ -80,8 +83,13 @@ jobs:
             sleep "$wait_seconds"
           done
 
+      - name: Keep requests queued until source access is authorized
+        if: env.FLIPKART_SOURCE_AUTHORIZED != 'true'
+        run: echo "Flipkart source access is not authorized; requests remain queued and no retailer pages were opened."
+
       - name: Export requested products
         working-directory: scraper
+        if: env.FLIPKART_SOURCE_AUTHORIZED == 'true'
         run: |
           python export_catalog_to_bestdaam.py
           python apply_ekaro_api_links.py
@@ -114,4 +122,5 @@ jobs:
 
       - name: Update request queue statuses
         working-directory: scraper
+        if: env.FLIPKART_SOURCE_AUTHORIZED == 'true'
         run: python publish_product_request_statuses.py

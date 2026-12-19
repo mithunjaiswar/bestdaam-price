@@ -9,7 +9,7 @@ import { toClientProducts } from "../../lib/client-products";
 export const metadata = {
   title: "Trending Products This Week | PriceVichar",
   description:
-    "Discover products gaining shopper interest this week and compare their current prices.",
+    "Discover products gaining shopper interest this week and compare their recorded prices.",
   alternates: { canonical: "/trending" },
 };
 
